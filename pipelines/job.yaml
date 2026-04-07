@@ -1,0 +1,33 @@
+resources:
+  jobs:
+    New_Job_Apr_06_2026_09_24_PM:
+      name: New Job Apr 06, 2026, 09:24 PM
+      schedule:
+        quartz_cron_expression: 13 0 13 * * ?
+        timezone_id: America/Fortaleza
+        pause_status: UNPAUSED
+      tasks:
+        - task_key: run_bronze_layer
+          notebook_task:
+            notebook_path: /Workspace/Users/pedroprofissionalmail@gmail.com/Atividade_land_to_bronze
+            source: WORKSPACE
+          environment_key: Default
+        - task_key: run_silver_layer
+          depends_on:
+            - task_key: run_bronze_layer
+          notebook_task:
+            notebook_path: /Workspace/Users/pedroprofissionalmail@gmail.com/Atividade_bronze_to_silver
+            source: WORKSPACE
+        - task_key: run_gold_layer
+          depends_on:
+            - task_key: run_silver_layer
+          notebook_task:
+            notebook_path: /Workspace/Users/pedroprofissionalmail@gmail.com/Atividade_silver_to_gold
+            source: WORKSPACE
+      queue:
+        enabled: true
+      environments:
+        - environment_key: Default
+          spec:
+            environment_version: "5"
+      performance_target: PERFORMANCE_OPTIMIZED
